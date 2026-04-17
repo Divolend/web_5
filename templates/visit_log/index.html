@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Журнал посещений{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Журнал посещений</h1>
+
+{% if current_user.is_admin %}
+<div class="mb-3">
+    <a href="{{ url_for('visit_log.report_pages') }}" class="btn btn-secondary">Отчёт по страницам</a>
+    <a href="{{ url_for('visit_log.report_users') }}" class="btn btn-secondary">Отчёт по пользователям</a>
+</div>
+{% endif %}
+
+<table class="table table-striped table-bordered">
+    <thead class="table-dark">
+        <tr>
+            <th>№</th>
+            <th>Пользователь</th>
+            <th>Страница</th>
+            <th>Дата</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for log in pagination.items %}
+        <tr>
+            <td>{{ loop.index + (pagination.page - 1) * pagination.per_page }}</td>
+            <td>{{ log.user.fio if log.user else 'Неаутентифицированный пользователь' }}</td>
+            <td>{{ log.path }}</td>
+            <td>{{ log.created_at.strftime('%d.%m.%Y %H:%M:%S') }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% if pagination.pages > 1 %}
+<nav>
+    <ul class="pagination">
+        {% if pagination.has_prev %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('visit_log.index', page=pagination.prev_num) }}">Предыдущая</a>
+            </li>
+        {% else %}
+            <li class="page-item disabled"><span class="page-link">Предыдущая</span></li>
+        {% endif %}
+
+        {% for p in pagination.iter_pages() %}
+            {% if p %}
+                {% if p == pagination.page %}
+                    <li class="page-item active"><span class="page-link">{{ p }}</span></li>
+                {% else %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('visit_log.index', page=p) }}">{{ p }}</a>
+                    </li>
+                {% endif %}
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">…</span></li>
+            {% endif %}
+        {% endfor %}
+
+        {% if pagination.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('visit_log.index', page=pagination.next_num) }}">Следующая</a>
+            </li>
+        {% else %}
+            <li class="page-item disabled"><span class="page-link">Следующая</span></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

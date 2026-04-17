@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% from '_user_form.html' import render_user_form %}
+
+{% block title %}Создание пользователя{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Создание пользователя</h1>
+
+<form method="POST">
+    {{ render_user_form(is_edit=False, errors=errors, login=login,
+                        last_name=last_name, first_name=first_name,
+                        middle_name=middle_name, role_id=role_id, roles=roles) }}
+</form>
+{% endblock %}
